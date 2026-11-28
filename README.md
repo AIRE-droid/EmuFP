@@ -39,3 +39,5 @@ Run these commands from the EmuFP repository root. Install the Xcode Command Lin
    Put files in `USB/` before launching. Run `python launch.py --help` for options. In a new terminal, reactivate the Python environment before running EmuFP again.
 
 EmuFP is an independent project. See [NOTICE.txt](NOTICE.txt) for licensing and trademark information.
+
+NOTICE: All credit goes to Gemini 3.8 Flash, GPT-6
