@@ -1,0 +1,117 @@
+# ====================================================================
+# EmuFP Git Ignore Policy: Legal, Build & Runtime Compliance
+# ====================================================================
+
+# --------------------------------------------------------------------
+# 1. Proprietary Firmware, Copyrighted Materials & Reconstructed Blobs
+# --------------------------------------------------------------------
+firmware/*
+!firmware/README.md
+*_copyrighted*
+*copyrighted*
+main-region*.bin
+secondary-region*.bin
+translation-table.bin
+extraction.json
+containers/
+**/containers/
+ipl*.bin
+dat1*.bin
+ptbl*.bin
+camera_settings*.bin
+saved_*.bin
+*.bin
+*.elf
+*.asm
+*.sraw
+*.raw
+*.yuv
+*.ppm
+*.png
+*.bmp
+*.dng
+*.DNG
+*.jpg
+*.JPG
+*.jpeg
+*.JPEG
+
+# --------------------------------------------------------------------
+# 2. Build Directories, Object Files & Intermediate Build Artifacts
+# --------------------------------------------------------------------
+**/qemu-build/
+qemu-build/
+**/build/
+build/
+**/build-tools/
+build-tools/
+**/.build-backup/
+.build-backup/
+qemu-system-arm*
+*.o
+*.a
+*.so
+*.dylib
+*.ninja
+.ninja*
+compile_commands.json
+config.log
+config.status
+configure.log
+meson-info/
+meson-logs/
+meson-private/
+
+# --------------------------------------------------------------------
+# 3. Virtual Storage Media, Images & Transports
+# --------------------------------------------------------------------
+card/*
+!card/README.md
+USB/*
+!USB/README.md
+!USB/USBTEST.TXT
+USB_SDIM*
+SD_card/*
+!SD_card/README.md
+SENSOR_SIMULATION/*
+!SENSOR_SIMULATION/README.md
+*.img
+
+# --------------------------------------------------------------------
+# 4. Runtime Dumps, Logs, Sessions & Test Runs
+# --------------------------------------------------------------------
+.runtime/
+**/.runtime/
+runs/
+**/runs/
+*.log
+*.status
+rebuild_history.db
+hypothesis/
+evidence/
+**/evidence/
+images/
+**/images/
+boot-lab/root-boot-lab-variants/
+
+# --------------------------------------------------------------------
+# 5. JSON Dumps & Test Artifacts (with Whitelisted Configuration)
+# --------------------------------------------------------------------
+*.json
+!boot_options.json
+!persistence_settings.json
+!context/menu-setting-baseline-v502.json
+
+# --------------------------------------------------------------------
+# 6. Python Bytecode, Caches & OS Detritus
+# --------------------------------------------------------------------
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+**/.pytest_cache/
+.coverage
+.DS_Store
+._*
+Thumbs.db

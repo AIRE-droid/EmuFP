@@ -1,0 +1,59 @@
+EmuFP notices
+
+Copyright © 2026 EmuFP contributors.
+
+License and attribution
+-----------------------
+
+Project-owned code is available under the GNU General Public License, version 2
+or, at your option, any later version (GPL-2.0-or-later). See LICENSE.
+When redistributing, preserve the applicable copyright, license, and warranty
+notices.
+
+QEMU and other third-party components are covered by their respective license
+terms and notices. The project license covers project-owned code.
+The QEMU patch file (`boot-lab/usb-lab/qemu-xhci-context-size.patch`) modifies
+QEMU upstream files `hw/usb/hcd-xhci.c` and `hw/usb/hcd-xhci.h`, which are
+licensed under the GNU Lesser General Public License, version 2.1 or later
+(LGPL-2.1-or-later), Copyright © 2011 Securiforest, author Hector Martin
+<hector@marcansoft.com>, and other QEMU contributors. See LICENSE.LGPL-2.1
+for the full text of the GNU Lesser General Public License, version 2.1.
+
+Hardware interfaces, interoperability, and provenance
+-------------------------------------------------------
+
+Hardware register layouts, memory mappings, MMIO device behavior, and bootloader
+entry points implemented in this project were recovered through interface observation,
+instruction tracing, and analysis of publicly available camera firmware solely to
+achieve technical interoperability with the target camera:
+
+RAW codec behavior (`emufp-rawcd.c`):
+   Derived from MMIO register access logging and instruction tracing of the hardware
+   coprocessor driver at 0x300D0000. The implementation models the coprocessor's
+   register interface, DMA state machine, and lossless JPEG tile decompression.
+
+This project provides interface definitions and device models intended for
+emulation and interoperability. No proprietary camera software, firmware binary payload,
+or ROM code is embedded in or redistributed with this project. Firmware
+binaries remain subject to their copyright owners’ rights and must be provided
+separately by the user.
+
+
+Third-party rights
+------------------
+
+EmuFP is an independent project. Third-party trademarks and materials remain subject to their respective rights.
+
+Acknowledgements
+----------------
+
+ChatGPT 6.1, ChatGPT 6.2, and Gemini 3.8 did all of the heavy lifting on this
+project.
+
+Warranty and support
+--------------------
+
+The software is provided as is, without warranty of any kind, to the extent
+permitted by applicable law. The warranty disclaimer and limitation of
+liability are in sections 11 and 12 of LICENSE. The maintainers
+provide no commitment to maintenance, updates, security fixes, or support.

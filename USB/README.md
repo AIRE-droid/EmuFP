@@ -1,0 +1,1 @@
+USB mass-storage input/output folder. Put personal files here before python3 launch.py --usb. Guest writes are exported after session.py --stop. Do not edit this folder while a guest is running. FAT32: files must be smaller than 4 GiB. Internal block transport is generated in .runtime/usb-block.img.

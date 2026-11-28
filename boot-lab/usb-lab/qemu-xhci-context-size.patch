@@ -1,0 +1,170 @@
+--- a/hw/usb/hcd-xhci.c
++++ b/hw/usb/hcd-xhci.c
+@@ -4,6 +4,11 @@
+  * Copyright (c) 2011 Securiforest
+  * Date: 2011-05-11 ;  Author: Hector Martin <hector@marcansoft.com>
+  * Based on usb-ohci.c, emulates Renesas NEC USB 3.0
++ *
++ * Modifications:
++ * Copyright (c) 2026 EmuFP contributors.
++ * Date: 2026-10-12 / 2026-11-24 ; Author: EmuFP contributors
++ * Add configurable xHCI context-size support (32 or 64 bytes) for EmuFP fp emulation.
+  *
+  * This library is free software; you can redistribute it and/or
+  * modify it under the terms of the GNU Lesser General Public
+@@ -2120,8 +2125,8 @@
+         return CC_TRB_ERROR;
+     }
+ 
+-    xhci_dma_read_u32s(xhci, ictx+32, slot_ctx, sizeof(slot_ctx));
+-    xhci_dma_read_u32s(xhci, ictx+64, ep0_ctx, sizeof(ep0_ctx));
++    xhci_dma_read_u32s(xhci, ictx + xhci->context_size, slot_ctx, sizeof(slot_ctx));
++    xhci_dma_read_u32s(xhci, ictx + 2 * xhci->context_size, ep0_ctx, sizeof(ep0_ctx));
+ 
+     DPRINTF("xhci: input slot context: %08x %08x %08x %08x\n",
+             slot_ctx[0], slot_ctx[1], slot_ctx[2], slot_ctx[3]);
+@@ -2179,7 +2184,7 @@
+         usb_packet_cleanup(&p);
+     }
+ 
+-    res = xhci_enable_ep(xhci, slotid, 1, octx+32, ep0_ctx);
++    res = xhci_enable_ep(xhci, slotid, 1, octx + xhci->context_size, ep0_ctx);
+ 
+     DPRINTF("xhci: output slot context: %08x %08x %08x %08x\n",
+             slot_ctx[0], slot_ctx[1], slot_ctx[2], slot_ctx[3]);
+@@ -2187,7 +2192,7 @@
+             ep0_ctx[0], ep0_ctx[1], ep0_ctx[2], ep0_ctx[3], ep0_ctx[4]);
+ 
+     xhci_dma_write_u32s(xhci, octx, slot_ctx, sizeof(slot_ctx));
+-    xhci_dma_write_u32s(xhci, octx+32, ep0_ctx, sizeof(ep0_ctx));
++    xhci_dma_write_u32s(xhci, octx + xhci->context_size, ep0_ctx, sizeof(ep0_ctx));
+ 
+     xhci->slots[slotid-1].addressed = 1;
+     return res;
+@@ -2239,7 +2244,7 @@
+         return CC_TRB_ERROR;
+     }
+ 
+-    xhci_dma_read_u32s(xhci, ictx+32, islot_ctx, sizeof(islot_ctx));
++    xhci_dma_read_u32s(xhci, ictx + xhci->context_size, islot_ctx, sizeof(islot_ctx));
+     xhci_dma_read_u32s(xhci, octx, slot_ctx, sizeof(slot_ctx));
+ 
+     if (SLOT_STATE(slot_ctx[3]) < SLOT_ADDRESSED) {
+@@ -2254,19 +2259,19 @@
+             xhci_disable_ep(xhci, slotid, i);
+         }
+         if (ictl_ctx[1] & (1<<i)) {
+-            xhci_dma_read_u32s(xhci, ictx+32+(32*i), ep_ctx, sizeof(ep_ctx));
++            xhci_dma_read_u32s(xhci, ictx + xhci->context_size * (i + 1), ep_ctx, sizeof(ep_ctx));
+             DPRINTF("xhci: input ep%d.%d context: %08x %08x %08x %08x %08x\n",
+                     i/2, i%2, ep_ctx[0], ep_ctx[1], ep_ctx[2],
+                     ep_ctx[3], ep_ctx[4]);
+             xhci_disable_ep(xhci, slotid, i);
+-            res = xhci_enable_ep(xhci, slotid, i, octx+(32*i), ep_ctx);
++            res = xhci_enable_ep(xhci, slotid, i, octx + xhci->context_size * i, ep_ctx);
+             if (res != CC_SUCCESS) {
+                 return res;
+             }
+             DPRINTF("xhci: output ep%d.%d context: %08x %08x %08x %08x %08x\n",
+                     i/2, i%2, ep_ctx[0], ep_ctx[1], ep_ctx[2],
+                     ep_ctx[3], ep_ctx[4]);
+-            xhci_dma_write_u32s(xhci, octx+(32*i), ep_ctx, sizeof(ep_ctx));
++            xhci_dma_write_u32s(xhci, octx + xhci->context_size * i, ep_ctx, sizeof(ep_ctx));
+         }
+     }
+ 
+@@ -2322,7 +2327,7 @@
+     }
+ 
+     if (ictl_ctx[1] & 0x1) {
+-        xhci_dma_read_u32s(xhci, ictx+32, islot_ctx, sizeof(islot_ctx));
++        xhci_dma_read_u32s(xhci, ictx + xhci->context_size, islot_ctx, sizeof(islot_ctx));
+ 
+         DPRINTF("xhci: input slot context: %08x %08x %08x %08x\n",
+                 islot_ctx[0], islot_ctx[1], islot_ctx[2], islot_ctx[3]);
+@@ -2342,13 +2347,13 @@
+     }
+ 
+     if (ictl_ctx[1] & 0x2) {
+-        xhci_dma_read_u32s(xhci, ictx+64, iep0_ctx, sizeof(iep0_ctx));
++        xhci_dma_read_u32s(xhci, ictx + 2 * xhci->context_size, iep0_ctx, sizeof(iep0_ctx));
+ 
+         DPRINTF("xhci: input ep0 context: %08x %08x %08x %08x %08x\n",
+                 iep0_ctx[0], iep0_ctx[1], iep0_ctx[2],
+                 iep0_ctx[3], iep0_ctx[4]);
+ 
+-        xhci_dma_read_u32s(xhci, octx+32, ep0_ctx, sizeof(ep0_ctx));
++        xhci_dma_read_u32s(xhci, octx + xhci->context_size, ep0_ctx, sizeof(ep0_ctx));
+ 
+         ep0_ctx[1] &= ~0xFFFF0000; /* max packet size*/
+         ep0_ctx[1] |= iep0_ctx[1] & 0xFFFF0000;
+@@ -2356,7 +2361,7 @@
+         DPRINTF("xhci: output ep0 context: %08x %08x %08x %08x %08x\n",
+                 ep0_ctx[0], ep0_ctx[1], ep0_ctx[2], ep0_ctx[3], ep0_ctx[4]);
+ 
+-        xhci_dma_write_u32s(xhci, octx+32, ep0_ctx, sizeof(ep0_ctx));
++        xhci_dma_write_u32s(xhci, octx + xhci->context_size, ep0_ctx, sizeof(ep0_ctx));
+     }
+ 
+     return CC_SUCCESS;
+@@ -2761,6 +2766,9 @@
+         } else {
+             ret = 0x00080001 | (xhci->max_pstreams_mask << 12);
+         }
++        if (xhci->context_size == 64) {
++            ret |= 4;
++        }
+         break;
+     case 0x14: /* DBOFF */
+         ret = OFF_DOORBELL;
+@@ -3389,6 +3397,11 @@
+ 
+     XHCIState *xhci = XHCI(dev);
+ 
++    if (xhci->context_size != 32 && xhci->context_size != 64) {
++        error_setg(errp, "xHCI context-size must be 32 or 64");
++        return;
++    }
++
+     if (xhci->numintrs > XHCI_MAXINTRS) {
+         xhci->numintrs = XHCI_MAXINTRS;
+     }
+@@ -3499,7 +3512,7 @@
+         assert(slot->uport && slot->uport->dev);
+ 
+         for (epid = 1; epid <= 31; epid++) {
+-            pctx = slot->ctx + 32 * epid;
++            pctx = slot->ctx + xhci->context_size * epid;
+             xhci_dma_read_u32s(xhci, pctx, ep_ctx, sizeof(ep_ctx));
+             state = ep_ctx[0] & EP_STATE_MASK;
+             if (state == EP_DISABLED) {
+@@ -3631,6 +3644,7 @@
+ };
+ 
+ static const Property xhci_properties[] = {
++    DEFINE_PROP_UINT32("context-size", XHCIState, context_size, 32),
+     DEFINE_PROP_BIT("streams", XHCIState, flags,
+                     XHCI_FLAG_ENABLE_STREAMS, true),
+     DEFINE_PROP_UINT32("p2",    XHCIState, numports_2, 4),
+--- a/hw/usb/hcd-xhci.h
++++ b/hw/usb/hcd-xhci.h
+@@ -5,6 +5,11 @@
+  * Date: 2011-05-11 ;  Author: Hector Martin <hector@marcansoft.com>
+  * Based on usb-ohci.c, emulates Renesas NEC USB 3.0
+  *
++ * Modifications:
++ * Copyright (c) 2026 EmuFP contributors.
++ * Date: 2026-10-12 / 2026-11-24 ; Author: EmuFP contributors
++ * Add configurable xHCI context-size support (32 or 64 bytes) for EmuFP fp emulation.
++ *
+  * This library is free software; you can redistribute it and/or
+  * modify it under the terms of the GNU Lesser General Public
+  * License as published by the Free Software Foundation; either
+@@ -189,6 +194,7 @@
+     uint32_t numports_3;
+     uint32_t numintrs;
+     uint32_t numslots;
++    uint32_t context_size; /* 32 by default; EmuFP DWC3 uses 64 */
+     uint32_t flags;
+     uint32_t max_pstreams_mask;
+     void (*intr_update)(XHCIState *s, int n, bool enable);
